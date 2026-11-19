@@ -1,4 +1,21 @@
 /* The downloaded template stylesheet owns the layout. */
+.life-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  margin-bottom: 2rem;
+  padding: .85rem 1rem;
+  border: 1px solid #f87171;
+  border-radius: .5rem;
+  background: #991b1b;
+  color: #fff;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-weight: 700;
+  text-align: center;
+}
+.life-countdown [role="timer"] { font-variant-numeric: tabular-nums; }
 .community-post { margin-block: 1rem; border: 1px solid #b9e9ff; border-radius: .75rem; }
 .community-post > summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 600; }
 .community-post .blog-post { border: 0; border-top: 1px solid #b9e9ff; border-radius: 0 0 .75rem .75rem; }

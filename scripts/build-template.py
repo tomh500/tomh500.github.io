@@ -168,7 +168,13 @@ def prepare(page):
 
 def home(s):
     main = body_main(s)
+    banner = add('''<div class="life-countdown">
+        <span id="life-countdown-label"></span>
+        <span role="timer" aria-labelledby="life-countdown-label" data-countdown-until="2027-02-04T06:00:00+08:00">--天--时--分--秒</span>
+    </div>''')
+    fill(banner.span, {'zh': '生命倒计时', 'en': 'Life Countdown'})
     copy = main.select_one('.text-center.md\\:text-left')
+    copy.parent.parent.insert_before(banner)
     fill(copy.h1, CONTENT['name'])
     paras = copy.find_all('p', recursive=False)
     fill(paras[1], joined({'zh':'别名: ', 'en':'Aliases: '}, CONTENT['aliases']))

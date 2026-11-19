@@ -14,6 +14,7 @@
   const filters = { query: '', category: 'all', tag: 'all' };
   let activeProject = null;
   let navigation = null;
+  let countdownTimeout;
   const cache = new Map();
   const paths = new Set(['/', '/about/', '/projects/', '/social/', '/blog/', '/guestbook/', '/community/']);
 
@@ -40,6 +41,20 @@
     status.dataset.en = en;
     status.textContent = text(zh, en);
   }
+  function updateCountdown() {
+    clearTimeout(countdownTimeout);
+    const timer = document.querySelector('[data-countdown-until]');
+    if (!timer) return;
+
+    const remaining = Date.parse(timer.dataset.countdownUntil) - Date.now();
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    const [days, hours, minutes, secs] = [
+      Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+      Math.floor(seconds / 60) % 60, seconds % 60,
+    ].map(value => String(value).padStart(2, '0'));
+    timer.textContent = text(`${days}天${hours}时${minutes}分${secs}秒`, `${days}d ${hours}h ${minutes}m ${secs}s`);
+    if (remaining > 0) countdownTimeout = setTimeout(updateCountdown, remaining % 1000 || 1000);
+  }
   function applyLanguage() {
     document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
     document.querySelectorAll('[data-zh]').forEach(node => { node.textContent = node.dataset[language]; });
@@ -54,6 +69,7 @@
     document.querySelectorAll('[data-action="menu"]').forEach(button => button.setAttribute('aria-label', text('打开导航', 'Open navigation')));
     document.querySelector('[data-action="close-dialog"]')?.setAttribute('aria-label', text('关闭', 'Close'));
     updateMusic();
+    updateCountdown();
     filterProjects();
     renderRadar();
     if (document.getElementById('download-dialog')?.open && activeProject) renderDownload(activeProject);
