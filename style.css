@@ -16,6 +16,17 @@
   text-align: center;
 }
 .life-countdown [role="timer"] { font-variant-numeric: tabular-nums; }
+.life-countdown-expired {
+  flex-basis: 100%;
+  margin-top: .5rem;
+  border-top: 1px solid #f87171;
+  padding-top: .75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.life-countdown-expired p + blockquote:not([hidden]) { margin-top: .5rem; }
 .community-post { margin-block: 1rem; border: 1px solid #b9e9ff; border-radius: .75rem; }
 .community-post > summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 600; }
 .community-post .blog-post { border: 0; border-top: 1px solid #b9e9ff; border-radius: 0 0 .75rem .75rem; }

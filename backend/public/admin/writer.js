@@ -90,8 +90,53 @@
   rich.addEventListener('paste',e=>{e.preventDefault();if(busy)return;const files=[...e.clipboardData.files];if(files.length){remember();upload(files[0]);return;}
     const html=e.clipboardData.getData('text/html');if(html)document.execCommand('insertHTML',false,clean(html));else document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));changed();remember();});
   rich.addEventListener('drop',e=>{e.preventDefault();if(!busy&&e.dataTransfer.files.length){remember();upload(e.dataTransfer.files[0]);}});
-  function tab(name){$('writing').hidden=name!=='writing';$('moderation').hidden=name!=='comments';$('submissions').hidden=name!=='submissions';for(const key of ['writing','comments','submissions'])$(key+'-tab').setAttribute('aria-selected',String(name===key));}
+  function tab(name){$('writing').hidden=name!=='writing';$('moderation').hidden=name!=='comments';$('submissions').hidden=name!=='submissions';$('countdown-settings').hidden=name!=='countdown';for(const key of ['writing','comments','submissions','countdown'])$(key+'-tab').setAttribute('aria-selected',String(name===key));}
   $('writing-tab').onclick=()=>tab('writing');$('comments-tab').onclick=()=>{tab('comments');work(loadComments);};$('submissions-tab').onclick=()=>{tab('submissions');work(loadSubmissions);};
+  const countdownForm=$('countdown-form'), countdownFields=$('countdown-fields');
+  const beijingTime=epoch=>new Date(epoch+8*3600000).toISOString().slice(0,16);
+  let countdownVersion;
+  function showCountdown(settings){
+    countdownForm.elements.deadline.value=beijingTime(settings.deadline);
+    countdownForm.elements.expiredMessage.value=settings.expiredMessage;
+    countdownForm.elements.testament.value=settings.testament;
+    countdownVersion=settings.version;
+    countdownFields.disabled=false;
+  }
+  async function loadCountdown(){
+    showCountdown(await api('/api/admin/countdown'));
+    status('');
+  }
+  $('countdown-tab').onclick=()=>{
+    tab('countdown');
+    if(countdownVersion===undefined)work(loadCountdown);
+  };
+  $('reload-countdown').onclick=()=>work(loadCountdown);
+  $('extend-countdown').onclick=()=>{
+    const input=countdownForm.elements.deadline;
+    const selected=Date.parse(input.value+'+08:00');
+    const current=Math.ceil(Date.now()/60000)*60000;
+    const next=Math.max(selected||0,current)+86400000;
+    if(next<=Date.parse(input.max+'+08:00'))input.value=beijingTime(next);
+  };
+  countdownForm.onsubmit=event=>{
+    event.preventDefault();
+    work(async()=>{
+      const fields=countdownForm.elements;
+      const settings={
+        deadline:Date.parse(fields.deadline.value+'+08:00'),
+        expiredMessage:fields.expiredMessage.value,
+        testament:fields.testament.value,
+        version:countdownVersion,
+      };
+      countdownFields.disabled=true;
+      try{
+        showCountdown(await api('/api/admin/countdown',{method:'PATCH',body:JSON.stringify(settings)}));
+        status('倒计时已保存。已经打开的主页将在约 30 秒内更新。');
+      }finally{
+        countdownFields.disabled=false;
+      }
+    });
+  };
   $('refresh-comments').onclick=()=>work(loadComments);$('refresh-submissions').onclick=()=>work(loadSubmissions);
   async function loadSubmissions(){const posts=(await api('/api/admin/submissions')).posts;$('submission-list').replaceChildren();if(!posts.length)$('submission-list').textContent='暂无待审核投稿。';
     for(const post of posts){const card=document.createElement('article');card.className='panel review-post';const title=document.createElement('h2');title.textContent=post.title;
@@ -111,7 +156,7 @@
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
   api('/api/me').then(async({user})=>{me=user;$('identity').textContent=user?user.login:'尚未登录';if(!user)return;
     const logout=document.createElement('button');logout.textContent='退出';logout.onclick=()=>work(async()=>{if(dirty&&!confirm('有未保存修改，确定退出？'))return;await api('/api/logout',{method:'POST',body:'{}'});dirty=false;location.reload();});$('identity').append(' ',logout);
-    $('welcome').hidden=true;$('workspace').hidden=false;$('comments-tab').hidden=!user.admin;$('submissions-tab').hidden=!user.admin;
+    $('welcome').hidden=true;$('workspace').hidden=false;$('comments-tab').hidden=!user.admin;$('submissions-tab').hidden=!user.admin;$('countdown-tab').hidden=!user.admin;
     $('role-note').textContent=user.admin?'站长模式：文章可直接发布；访客投稿和留言由你审核。':'访客投稿：只能编辑自己的草稿。审核通过后仅展示在访客投稿页，默认折叠，不进入站长博客或推荐。';
     $('publish').textContent=user.admin?'发布到博客':'提交审核';await list();
   }).catch(e=>status(e.message));

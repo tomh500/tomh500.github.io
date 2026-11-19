@@ -61,6 +61,22 @@ async function user(request, env, admin = false) {
   if (admin && !row.admin) fail(403, '只有站长可以执行此操作');
   return row;
 }
+async function readCountdown(env) {
+  return env.DB.prepare('SELECT deadline, expired_message AS expiredMessage, testament, version FROM home_countdown WHERE id=1').first();
+}
+async function saveCountdown(request, env) {
+  const { deadline, expiredMessage, testament, version } = await body(request);
+  if (!Number.isSafeInteger(deadline) || deadline < 0 || deadline > 253402271940000 || deadline % 60000 !== 0 ||
+      !Number.isSafeInteger(version) || version < 1) fail(400, '截止时间或配置版本无效');
+  const current = await readCountdown(env);
+  if (deadline !== current.deadline && deadline <= Date.now()) fail(400, '新的截止时间须晚于当前时间');
+  const message = text(expiredMessage, 1000, false);
+  const goodbye = text(testament, 4000, false);
+  const result = await env.DB.prepare('UPDATE home_countdown SET deadline=?, expired_message=?, testament=?, version=version+1 WHERE id=1 AND version=?')
+    .bind(deadline, message, goodbye, version).run();
+  if (!result.meta.changes) fail(409, '配置已在别处更新，请重新打开倒计时设置后再编辑');
+  return json({ deadline, expiredMessage: message, testament: goodbye, version: version + 1 });
+}
 async function github(env, path, init = {}, token = env.GITHUB_PUBLISH_TOKEN) {
   const response = await fetch('https://api.github.com' + path, {
     ...init, headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': 'Lemoe-Blog', 'Authorization': `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }
@@ -198,6 +214,11 @@ async function route(request, env) {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await hash(cookie(request, '__Host-lemoe-session'))).run();
     return new Response('{}', { headers: { 'Content-Type': 'application/json', 'Set-Cookie': setCookie('__Host-lemoe-session', '', 0) } });
   }
+  if (path === '/api/countdown' && request.method === 'GET') {
+    const { deadline, expiredMessage, testament } = await readCountdown(env);
+    const serverTime = Date.now();
+    return json({ deadline, serverTime, ...(serverTime >= deadline ? { expiredMessage, testament } : {}) });
+  }
   if (path === '/api/comments' && request.method === 'GET') {
     const thread = url.searchParams.get('thread');
     if (!validThread(thread)) fail(400, '留言位置不正确');
@@ -249,6 +270,8 @@ async function route(request, env) {
   }
   if (path.startsWith('/api/admin/')) {
     const me=await user(request, env, !writing);
+    if (path === '/api/admin/countdown' && request.method === 'GET') return json(await readCountdown(env));
+    if (path === '/api/admin/countdown' && request.method === 'PATCH') return saveCountdown(request, env);
     if (path === '/api/admin/images' && request.method === 'POST') {
       const contentType = request.headers.get('Content-Type') || '';
       if (!contentType.startsWith('multipart/form-data;')) fail(415, '请选择图片文件');

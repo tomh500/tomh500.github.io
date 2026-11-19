@@ -7,6 +7,7 @@ import worker, { hash } from '../worker.mjs';
 async function fixture() {
   const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../migrations/0001_blog.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../migrations/0002_contributions.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0003_countdown.sql',import.meta.url),'utf8'));
   const DB={prepare(sql){const bind=(...args)=>({first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});return {bind,first:()=>bind().first(),all:()=>bind().all(),run:()=>bind().run()};},async batch(items){db.exec('BEGIN');try{const results=[];for(const item of items)results.push(await item.run());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}};
   const env={DB,SITE_ORIGIN:'https://luotiany1.top',API_ORIGIN:'https://blog-api.luotiany1.top',ADMIN_GITHUB_ID:'1',GITHUB_REPOSITORY:'tomh500/tomh500.github.io',GITHUB_BRANCH:'nextgen',GITHUB_CLIENT_ID:'test-id',GITHUB_CLIENT_SECRET:'test-secret',ASSETS:{fetch:async()=>new Response('admin')}};
   for(const [id,login] of [['1','owner'],['2','reader'],['3','another-reader']]){
@@ -23,6 +24,34 @@ test('anonymous and ordinary users cannot manage articles; forged Origin is bloc
   assert.equal((await call('/api/admin/posts',{who:'2'})).status,403);
   assert.equal((await call('/api/admin/posts',{method:'POST',who:'1',origin:'https://evil.example',data:draft})).status,403);
   assert.equal((await call('/api/admin/posts',{method:'POST',who:'1',data:draft})).status,200);
+});
+test('countdown settings require admin access and text stays private until the current deadline',async()=>{
+  const {db,call}=await fixture();
+  const admin='/api/admin/countdown', publicPath='/api/countdown';
+  const initial=await (await call(admin,{who:'1'})).json();
+  assert.equal(initial.deadline,Date.parse('2027-02-04T06:00:00+08:00'));
+  const expired=Math.floor(Date.now()/60000)*60000-60000;
+  db.prepare('UPDATE home_countdown SET deadline=? WHERE id=1').run(expired);
+  const settings={...initial,deadline:expired,expiredMessage:'额外内容',testament:'<b>留言</b>'};
+  assert.equal((await call(admin)).status,401);
+  assert.equal((await call(admin,{who:'2'})).status,403);
+  assert.equal((await call(admin,{method:'PATCH',who:'2',data:settings})).status,403);
+  assert.equal((await call(admin,{method:'PATCH',who:'1',origin:'https://evil.example',data:settings})).status,403);
+  const save=data=>call(admin,{method:'PATCH',who:'1',data});
+  assert.equal((await save({...settings,deadline:expired-60000})).status,400);
+  assert.equal((await save(settings)).status,200);
+  assert.equal((await save(settings)).status,409);
+  const expiredResponse=await call(publicPath);
+  assert.equal(expiredResponse.headers.get('Cache-Control'),'no-store');
+  const published=await expiredResponse.json();
+  assert.equal(published.expiredMessage,'额外内容');
+  assert.equal(published.testament,'<b>留言</b>');
+  const extended={...settings,deadline:expired+86400000,version:initial.version+1};
+  assert.equal((await save(extended)).status,200);
+  const running=await (await call(publicPath)).json();
+  assert.equal(running.deadline,extended.deadline);
+  assert.deepEqual(Object.keys(running).sort(),['deadline','serverTime']);
+  assert.equal((await (await call(admin,{who:'1'})).json()).testament,settings.testament);
 });
 test('draft optimistic locking prevents overwrites, duplicates and invalid slugs',async()=>{
   const {call,draft}=await fixture();

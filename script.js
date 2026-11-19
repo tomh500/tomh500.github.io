@@ -14,7 +14,7 @@
   const filters = { query: '', category: 'all', tag: 'all' };
   let activeProject = null;
   let navigation = null;
-  let countdownTimeout;
+  let countdown;
   const cache = new Map();
   const paths = new Set(['/', '/about/', '/projects/', '/social/', '/blog/', '/guestbook/', '/community/']);
 
@@ -42,18 +42,62 @@
     status.textContent = text(zh, en);
   }
   function updateCountdown() {
-    clearTimeout(countdownTimeout);
-    const timer = document.querySelector('[data-countdown-until]');
-    if (!timer) return;
-
-    const remaining = Date.parse(timer.dataset.countdownUntil) - Date.now();
+    if (!countdown) return;
+    const view = countdown;
+    clearTimeout(view.timeout);
+    const remaining = view.deadline - (Date.now() + view.clockOffset);
     const seconds = Math.max(0, Math.ceil(remaining / 1000));
     const [days, hours, minutes, secs] = [
       Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
       Math.floor(seconds / 60) % 60, seconds % 60,
     ].map(value => String(value).padStart(2, '0'));
-    timer.textContent = text(`${days}天${hours}时${minutes}分${secs}秒`, `${days}d ${hours}h ${minutes}m ${secs}s`);
-    if (remaining > 0) countdownTimeout = setTimeout(updateCountdown, remaining % 1000 || 1000);
+    view.timer.textContent = text(`${days}天${hours}时${minutes}分${secs}秒`, `${days}d ${hours}h ${minutes}m ${secs}s`);
+    if (remaining > 0) view.timeout = setTimeout(updateCountdown, remaining % 1000 || 1000);
+    if (view.wasRunning && remaining <= 0) refreshCountdown();
+    view.wasRunning = remaining > 0;
+  }
+  async function refreshCountdown() {
+    const view = countdown;
+    const apiOrigin = data.blog?.apiOrigin;
+    if (!view || !apiOrigin || view.loading) return;
+    view.loading = true;
+    try {
+      const response = await fetch(apiOrigin + '/api/countdown', { cache: 'no-store' });
+      if (!response.ok) return;
+      const { deadline, serverTime, expiredMessage, testament } = await response.json();
+      if (view !== countdown || !Number.isSafeInteger(deadline) || !Number.isSafeInteger(serverTime)) return;
+      view.deadline = deadline;
+      view.clockOffset = serverTime - Date.now();
+      const expired = serverTime >= deadline;
+      view.message.textContent = expired ? expiredMessage || '' : '';
+      view.testament.textContent = expired ? testament || '' : '';
+      view.message.hidden = !view.message.textContent;
+      view.testament.hidden = !view.testament.textContent;
+      view.message.parentElement.hidden = view.message.hidden && view.testament.hidden;
+      updateCountdown();
+    } catch {
+      // Keep showing the last known deadline and retry on the next refresh.
+    } finally {
+      view.loading = false;
+    }
+  }
+  function initializeCountdown() {
+    clearTimeout(countdown?.timeout);
+    clearInterval(countdown?.poll);
+    const timer = document.querySelector('[data-countdown-until]');
+    if (!timer) {
+      countdown = null;
+      return;
+    }
+    countdown = {
+      timer,
+      deadline: Date.parse(timer.dataset.countdownUntil),
+      clockOffset: 0,
+      message: document.querySelector('[data-countdown-message]'),
+      testament: document.querySelector('[data-countdown-testament]'),
+      poll: setInterval(refreshCountdown, 30000),
+    };
+    refreshCountdown();
   }
   function applyLanguage() {
     document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
@@ -158,6 +202,7 @@
       document.getElementById('project-category').value = filters.category;
       document.getElementById('project-tag').value = filters.tag;
     }
+    initializeCountdown();
     applyLanguage();
     document.dispatchEvent(new Event('site:view'));
   }
@@ -262,6 +307,9 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
   matchMedia('(min-width: 768px)').addEventListener('change', event => { if (event.matches) closeMenu(); });
   audio.addEventListener('play', updateMusic); audio.addEventListener('pause', updateMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshCountdown();
+  });
   window.addEventListener('popstate', () => {
     const path = canonicalPath(new URL(location.href));
     if (path) navigate(path, 'pop', location.hash);

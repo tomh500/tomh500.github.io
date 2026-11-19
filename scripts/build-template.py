@@ -171,6 +171,10 @@ def home(s):
     banner = add('''<div class="life-countdown">
         <span id="life-countdown-label"></span>
         <span role="timer" aria-labelledby="life-countdown-label" data-countdown-until="2027-02-04T06:00:00+08:00">--天--时--分--秒</span>
+        <div class="life-countdown-expired" hidden>
+            <p data-countdown-message hidden></p>
+            <blockquote data-countdown-testament hidden></blockquote>
+        </div>
     </div>''')
     fill(banner.span, {'zh': '生命倒计时', 'en': 'Life Countdown'})
     copy = main.select_one('.text-center.md\\:text-left')
