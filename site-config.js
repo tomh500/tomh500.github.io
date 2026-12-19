@@ -3,10 +3,7 @@ window.SITE_CONFIG = {
   projects: [
     { id: 'chihayascaling', name: 'ChihayaScaling', category: 'desktop', label: 'new', image: 'images/product/chihayascaling.png',
       description: { zh: 'Windows 实时插帧与空间缩放工具，支持 DirectX 11 和 12。源码已在 GitHub 公开。', en: 'Open-source real-time frame generation and spatial scaling for Windows with DirectX 11 and 12.' },
-      routes: [
-        { name: { zh: '下载稳定版', en: 'Latest stable release' }, url: 'https://github.com/tomh500/ChihayaScaling/releases/latest' },
-        { name: { zh: 'GitHub 源码', en: 'Source on GitHub' }, url: 'https://github.com/tomh500/ChihayaScaling' }
-      ]
+      url: 'https://cscaling.luotiany1.top/'
     },
     { id: 'ninaui', name: 'NinaUI', category: 'development', label: 'new', image: 'images/product/ninaui.svg',
       description: { zh: '跨平台 C++ UI 库。通过统一的头文件和语法创建窗口与控件，底层直接调用 Windows 的 Win32 API 或 Ubuntu 的 GTK 4。', en: 'An open-source C++ UI library with one header and shared syntax for native Win32 controls on Windows and GTK 4 widgets on Ubuntu.' },
