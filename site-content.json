@@ -293,38 +293,12 @@
       "url": "https://github.com/tomh500"
     },
     {
-      "platform": "QQ",
-      "label": {
-        "zh": "不对外公开",
-        "en": "Not public"
-      },
-      "url": "",
-      "unavailable": {
-        "zh": "不对外公开",
-        "en": "Not public"
-      }
-    },
-    {
-      "platform": "哔哩哔哩",
-      "label": "UID 511242952",
-      "url": "https://space.bilibili.com/511242952"
-    },
-    {
-      "platform": "Telegram",
-      "label": "@March7d",
-      "url": "https://t.me/March7d"
-    },
-    {
       "platform": "Email",
       "label": "sangatsu_p@luotiany1.top",
       "url": "mailto:sangatsu_p@luotiany1.top"
     }
   ],
   "websites": [
-    {
-      "name": "StrikeSense",
-      "url": "https://tomh500.github.io/StrikeSense/"
-    },
     {
       "name": "StrikeBounce",
       "url": "",

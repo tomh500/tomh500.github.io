@@ -350,6 +350,7 @@ def projects(s):
     grid = main.find_all('div', recursive=False)[1]
     grid['id'] = 'project-grid'
     toolbar = add('<div class="project-toolbar"><label class="project-search"><svg class="search-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span class="sr-only" data-zh="搜索项目" data-en="Search projects">搜索项目</span><input id="project-search" type="search" placeholder="搜索项目名称或描述…" data-placeholder-zh="搜索项目名称或描述…" data-placeholder-en="Search projects by name or description…" autocomplete="off"/></label><label class="project-select"><span data-zh="分类" data-en="Category">分类</span><select id="project-category"><option value="all" data-zh="全部" data-en="All">全部</option><option value="desktop" data-zh="桌面工具" data-en="Desktop tools">桌面工具</option><option value="games" data-zh="游戏" data-en="Games">游戏</option><option value="music" data-zh="音乐" data-en="Music">音乐</option></select></label><label class="project-select"><span data-zh="标签" data-en="Tags">标签</span><select id="project-tag"><option value="all" data-zh="全部" data-en="All">全部</option><option value="new" data-zh="新" data-en="New">新</option><option value="hot" data-zh="热" data-en="Hot">热</option><option value="legacy" data-zh="遗产" data-en="Legacy">遗产</option></select></label></div>')
+    toolbar.select_one('#project-category').append(add('<option value="development" data-zh="开发工具" data-en="Development">开发工具</option>'))
     grid.insert_before(toolbar)
     count = add('<p id="project-count" role="status" aria-live="polite"></p>')
     grid.insert_before(count)
@@ -403,8 +404,10 @@ def projects(s):
 
 def social(s):
     blocks = body_main(s).find_all('div', recursive=False)
-    cards = blocks[1].find_all(recursive=False)
-    for card, entry in zip(cards, CONTENT['socials']):
+    cards = {card.h3.get_text(strip=True): card.extract() for card in blocks[1].find_all(recursive=False)}
+    for entry in CONTENT['socials']:
+        card = cards[entry['platform']]
+        blocks[1].append(card)
         fill(card.h3, {'zh': entry['platform'], 'en': UI.get(entry['platform'], entry['platform'])})
         fill(card.p, entry['label'])
         if card.name != 'a':

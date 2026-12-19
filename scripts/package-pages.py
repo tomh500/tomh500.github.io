@@ -8,6 +8,7 @@ if DEST.exists():
         raise ValueError('Refusing to clean an unexpected staging directory')
     shutil.rmtree(DEST)
 DEST.mkdir()
+shutil.copytree(ROOT / 'downloads', DEST / 'downloads')
 for name in ['index.html', 'style.css', 'script.js', 'blog.js', 'site-config.js', 'CNAME', '.nojekyll', 'bgm.ogg']:
     shutil.copy2(ROOT / name, DEST / name)
 for name in ['about', 'projects', 'social', 'blog', 'guestbook', 'community', 'images', 'Square', 'MarFlash', 'template/assets']:
