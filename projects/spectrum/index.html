@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弦间 · 互动偏好光谱</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10111d;color:#faf7ff;font:16px/1.75 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:26px 21px}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:24px}small,footer,p,summary{color:#bcbdd1}small,footer{font-size:14px}b{letter-spacing:2px}i{color:#c5afff;font-style:normal}article{background:linear-gradient(145deg,#25253e,#191a2b);border:1px solid #383950;border-radius:26px;padding:clamp(20px,5vw,44px);overflow:hidden}svg{width:calc(100% + 100px);margin:-18px -50px 0;display:block}h1{font-size:clamp(30px,6vw,44px);line-height:1.3;margin:12px 0}h2{font-size:clamp(21px,4vw,26px);line-height:1.6;margin:22px 0}button{font:inherit;color:inherit;background:#303049;border:1px solid #474861;border-radius:14px;cursor:pointer;padding:11px 16px;min-height:46px}button:hover:not(:disabled),button[aria-pressed=true]{background:#424057;border-color:#c4acff}button.primary{background:#c9b5ff;color:#1a1231;font-weight:bold;border:none}button:disabled{opacity:.4;cursor:default}.wide{width:100%;margin:14px 0}footer{margin-top:20px}summary{cursor:pointer}details{margin-top:16px}.track{background:#424359;height:6px;border-radius:20px;margin:14px 0}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#9583eb,#8ee8e3)}.opt{display:flex;width:100%;align-items:center;gap:14px;margin:8px 0;background:#ffffff05;text-align:left}.opt:before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid #9392ab}.opt[aria-pressed=true]:before{background:#c9b5ff;box-shadow:inset 0 0 0 3px #424057}nav{margin-top:24px}.bar{position:relative;height:12px;background:linear-gradient(90deg,#464562,var(--c));border-radius:10px;margin:14px 7px 4px}.bar:after{content:'';position:absolute;top:-5px;left:var(--x);transform:translateX(-50%);width:16px;height:16px;border:3px solid white;border-radius:50%;background:#222338}section{margin:26px 0}section p{margin:4px 0}strong{color:var(--c)}@media(max-width:450px){main{padding:16px 12px}header{margin:0 6px 16px}footer{font-size:13px}.opt{padding:9px 14px}h2{margin:16px 0}}
+</style>
+<main><header><b><i>〽</i> 弦间</b><small>成人自测 · V3</small></header><article id="app" aria-live="polite"></article><footer><span>仅限成年人 · 自愿参与</span><span>刷新即清空答案</span></footer></main>
+<script>
+const bank=`我喜欢打伴侣的屁股，让对方有点疼。
+我喜欢轻咬伴侣，让对方觉得疼。
+我喜欢在床上用说好的话羞辱伴侣。
+伴侣被我说得难为情，我会兴奋。
+我不喜欢在性爱时弄疼伴侣。
+即使伴侣想挨打，我也不想打。
+我不喜欢在床上骂伴侣。
+让伴侣觉得丢脸会让我扫兴。
+我喜欢伴侣打我屁股时那点疼。
+我喜欢被伴侣咬得有点疼。
+我喜欢伴侣在床上用说好的话羞辱我。
+伴侣说得我难为情时，我会兴奋。
+性爱时有点疼就会让我扫兴。
+我不喜欢挨打，哪怕只是轻轻拍打。
+我不喜欢伴侣在床上骂我。
+在伴侣面前觉得丢脸会让我扫兴。
+我喜欢在床上命令伴侣做什么。
+我喜欢让伴侣叫我“主人”。
+我喜欢让伴侣先问我，得到允许再动。
+我喜欢由我决定什么时候换体位。
+我不喜欢在床上给伴侣下命令。
+伴侣叫我“主人”会让我出戏。
+我不喜欢让伴侣事事等我批准。
+我不想在床上一直由我说了算。
+我喜欢伴侣在床上命令我做什么。
+我喜欢叫伴侣“主人”。
+我喜欢等伴侣允许后再动。
+我喜欢让伴侣决定什么时候换体位。
+我不喜欢伴侣在床上给我下命令。
+叫伴侣“主人”会让我出戏。
+我不喜欢做什么都要先问伴侣。
+我不想在床上一直听伴侣的。
+性爱时，我喜欢自己在上面。
+性爱时，我喜欢自己在下面。
+我更喜欢熟悉的常规性爱方式。
+我喜欢尝试新的性爱体位。
+我喜欢给伴侣口交。
+我喜欢伴侣给我口交。
+我喜欢接触伴侣的唾液。
+我喜欢接触伴侣的精液。
+我喜欢接触伴侣的阴道分泌物。
+我喜欢吞咽伴侣的精液。
+看到伴侣的脚会让我有性欲。
+我喜欢亲吻伴侣的脚。
+我喜欢伴侣亲吻我的脚。
+伴侣穿丝袜时，我会更有性欲。
+我喜欢在性爱时蒙住自己的眼睛。
+我喜欢在性爱时绑住伴侣的手。
+我喜欢在性爱时被伴侣绑住手。
+我喜欢在性爱时扮演其他角色。`.split('\n');
+const app=document.querySelector('#app'),labels=['完全不符合','不太符合','一般 / 看情况','比较符合','非常符合','不适用 / 跳过'],names=['S · 施虐','M · 受虐','Dom · 支配','Sub · 臣服'],desc=['享受让伴侣感到痛或羞耻。','享受伴侣带来的痛感或羞耻感。','享受掌握决定权、设定规则。','享受自愿交出部分决定权、接受指令。'],extras=["自己在上方", "自己在下方", "常规性爱", "新体位", "给伴侣口交", "接受口交", "接触唾液", "接触精液", "接触阴道分泌物", "吞咽精液", "看到伴侣的脚", "亲吻伴侣的脚", "脚被伴侣亲吻", "丝袜", "蒙眼", "绑住伴侣的手", "双手被绑", "角色扮演"];
+const glossary='<details><summary>术语解释</summary><p>'+names.map((n,i)=>n+'　'+desc[i]).join('<br>')+'</p><p>上方和下方只指身体位置。常规指你平时熟悉的方式。口交指用嘴刺激伴侣的生殖器。足部偏好指脚本身能引起性兴趣。束缚指约定限制活动。羞辱指双方同意的贬低性言语或互动。</p></details>';
+let order=[],answers={},pos=0,locked=false;
+function show(html){app.innerHTML=html;scrollTo(0,0)}
+function home(){answers={};show('<svg viewBox="0 0 680 166" aria-hidden="true">'+Array.from({length:36},(_,i)=>'<path d="M0 '+(45+i*2)+' C180 '+(260-i*8)+' 190 '+(-105+i*7)+' 345 82 S530 '+(255-i*8)+' 680 '+(25+i*3)+'" fill="none" stroke="hsl('+(170+i*3.9)+' 85% 77%)" opacity=".72"/>').join('')+'</svg><i>第三版　/　50 题　/　约 4 分钟</i><h1>你的性偏好光谱</h1><p>32 道题看痛感、羞耻感与主导权，另有 18 道题问体位、口交、体液、足部和其他偏好。</p><p>所有情境均假设双方成年、事先同意、随时能停。按自己的喜好选，不必有实际经验。点选自动前进，任何题都可跳过。</p><button class="primary wide" onclick="start()">我已满 18 岁，开始自测</button><small>仅在本页计算，不上传答案。原创娱乐问卷，未经信效度验证。</small>'+glossary)}
+function start(){order=bank.map((_,i)=>i);for(let i=49;i;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;question()}
+function question(){
+let id=order[pos],v=answers[id];
+show('<div class="row"><i>第 '+(pos+1)+' / 50 题</i><small>点选自动前进</small></div><div class="track"><div class="fill" style="width:'+pos/50*100+'%"></div></div><h2>'+bank[id]+'</h2><small>符合你的喜好吗？</small>'+labels.map((s,i)=>'<button class="opt" aria-pressed="'+(v===i)+'" onclick="pick('+i+')">'+s+'</button>').join('')+'<nav><button onclick="pos--;question()" '+(!pos?'disabled':'')+'>上一题</button>'+(Object.keys(answers).length===50?'<button onclick="result()">返回结果</button>':'<small>可返回修改</small>')+'</nav>'+glossary)}
+function pick(i){
+if(locked)return;
+locked=true;answers[order[pos]]=i;
+app.querySelectorAll('.opt').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+app.inert=true;
+setTimeout(()=>{if(pos===49)result();else{pos++;question()}app.inert=false;locked=false},220)}
+function score(d){let sum=0,n=0,f=0;for(let j=0;j<8;j++){let x=answers[d*8+j];if(!(x<=4))continue;n++;if(j<4)f++;sum+=j<4?x:4-x}return {n,value:f>=3&&n-f>=3?Math.round(sum*25/n):null}}
+function result(){let scores=names.map((_,d)=>score(d)),valid=scores.filter(s=>s.value!==null),top=Math.max(...valid.map(s=>s.value));show('<i>本次回答 · 四维光谱</i><h1>你的互动偏好</h1><p>'+(valid.length===4&&Math.min(...scores.map(s=>s.value))!==top?'本次相对得分最高的是 '+names.filter((_,i)=>scores[i].value===top).join('、')+'。':'')+'四项各自计分，可以同时高或同时低。50 是量表中点，分数不代表人群排名。</p>'+scores.map(({n,value:v},i)=>'<section style="--c:'+['#f4a7ca','#ccaaff','#89d6ff','#85e7d1'][i]+'"><div class="row"><b>'+names[i]+'</b><strong>'+(v===null?'信息不足':v+' / 100')+'</strong></div>'+(v===null?'':'<div class="bar" style="--x:'+v+'%"></div><div class="row"><small>较弱</small><small>50</small><small>较强</small></div>')+'<p>'+desc[i]+'</p><small>有效回答 '+n+' / 8</small></section>').join('')+'<h2>具体偏好</h2><p>以下只展示你的选择，不计入四维得分。体位不能说明谁主导，足部和体液偏好也不代表服从程度。</p>'+extras.map((x,i)=>'<div class="row" style="padding:10px 0;border-bottom:1px solid #44455b"><span>'+x+'</span><i>'+labels[answers[32+i]]+'</i></div>').join('')+glossary+'<details><summary>怎么算分？哪些地方可能不准？</summary><p>每项 4 道正向题按 0 到 4 分计，4 道反向题按 4 到 0 分计。有效题均分乘以 25 后四舍五入。跳过或不适用不计分，正反向各需至少 3 个有效回答。</p><p>痛感和羞耻感可能有不同的吸引力。个人经历、感官敏感度和对伴侣的信任都可能影响回答。细微分差也未必有意义。结果不能替代沟通或同意。</p></details><nav><button onclick="pos=0;question()">回看答案</button><button onclick="home()">清空并返回</button></nav>')}
+home()
+</script></html>
